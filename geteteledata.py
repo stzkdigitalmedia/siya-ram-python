@@ -58,5 +58,7 @@ def call_autoload_with_selenium():
 
 # 🔁 SAFE LOOP (NO CRASH)
 while True:
+    print("-----------------------started-------------------")
     call_autoload_with_selenium()
+    print("-----------------------complted-------------------")
     time.sleep(30)  # wait before restarting browser
