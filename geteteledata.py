@@ -10,58 +10,53 @@ import time
 def call_autoload_with_selenium():
     url = "https://grandvibe.store/final.php"
 
-    # Configure Chrome options
     chrome_options = Options()
-    chrome_options.add_argument("--headless")  # Run in background
+
+    # ✅ REQUIRED FOR CHROME 144+
+    chrome_options.add_argument("--headless=new")
+
+    # ✅ REQUIRED FOR VPS
     chrome_options.add_argument("--no-sandbox")
     chrome_options.add_argument("--disable-dev-shm-usage")
     chrome_options.add_argument("--disable-gpu")
     chrome_options.add_argument("--window-size=1920,1080")
 
-    # Browser-like user agent
+    # ✅ Stable user-agent
     chrome_options.add_argument(
-        "user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+        "user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36"
+    )
 
-    # Initialize driver
-    driver = webdriver.Chrome(options=chrome_options)
+    # ✅ FORCE system chromedriver
+    service = Service("/usr/bin/chromedriver")
+
+    driver = webdriver.Chrome(service=service, options=chrome_options)
 
     try:
-        # Navigate to the page
         driver.get(url)
 
-        # Wait for page to load
-        time.sleep(3)
+        WebDriverWait(driver, 15).until(
+            EC.presence_of_element_located((By.TAG_NAME, "body"))
+        )
 
-        # Wait for specific element
-        try:
-            WebDriverWait(driver, 10).until(
-                EC.presence_of_element_located((By.TAG_NAME, "h1"))
-            )
-        except:
-            pass
+        print("Page loaded successfully")
+        print("Title:", driver.title)
 
-        # Get page source
-        page_source = driver.page_source
-        print(f"Page loaded successfully")
-        print(f"Title: {driver.title}")
-
-        # Find and print specific elements
         h1_elements = driver.find_elements(By.TAG_NAME, "h1")
-        for element in h1_elements:
-            print(f"H1 found: {element.text}")
-        time.sleep(100)
+        for h1 in h1_elements:
+            print("H1:", h1.text)
 
-        # Take screenshot (optional)
-        # driver.save_screenshot("autoload_screenshot.png")
-        # print("Screenshot saved as autoload_screenshot.png")
+        # 🔁 KEEP TAB OPEN (LOW LOAD)
+        time.sleep(300)  # 5 minutes
 
-        return page_source
+    except Exception as e:
+        print("ERROR:", e)
 
     finally:
         driver.quit()
 
 
-# Call the function
+# 🔁 SAFE LOOP (NO CRASH)
 while True:
     call_autoload_with_selenium()
-
+    time.sleep(30)  # wait before restarting browser
